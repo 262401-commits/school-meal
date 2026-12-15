@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b5c">
+<meta name="mobile-web-app-capable" content="yes">
+<title>부일전자디자인고 오늘의 급식</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f7f8f4;--card:#fff;--ink:#17302a;--sub:#4d625d;--line:#dce4e0;--main:#0f6b5c;--mint:#e3f3ee;--warn:#a93409;--warnbg:#fff0e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--main);color:#fff;padding:20px 16px}
+.wrap{max-width:960px;margin:auto}
+header .wrap{display:flex;gap:14px;align-items:center}
+header span{font-size:36px}
+h1{font-size:28px;margin:0}
+header p{margin:0}
+main{display:grid;gap:16px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+h2{font-size:20px;margin:0 0 8px}
+input,button{font:inherit;color:var(--ink)}
+button,input[type=date]{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:8px 14px}
+button{cursor:pointer;color:var(--main);font-weight:700}
+.row{display:flex;gap:8px}
+input[type=date]{flex:1;min-width:0;font-size:19px}
+input[type=file]{width:100%;margin-top:8px}
+:focus-visible{outline:3px solid #e08a1e;outline-offset:2px}
+.badge{font-size:15px;background:var(--mint);color:var(--main);border-radius:20px;padding:2px 10px;margin-left:6px}
+summary{cursor:pointer;min-height:44px;font-weight:700;color:var(--main)}
+#checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+#checks label{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+#checks label:has(:checked){background:var(--mint);border:2px solid var(--main);font-weight:700}
+#checks input{width:20px;height:20px;accent-color:var(--main)}
+.meal h2{font-size:24px;border-bottom:3px solid var(--main);padding-bottom:8px}
+ul{list-style:none;padding:0;margin:0}
+li{padding:14px 12px;border-bottom:1px solid var(--line);font-size:20px;font-weight:600}
+li small{display:block;font-size:15px;font-weight:400;color:var(--sub)}
+li.hit{background:var(--warnbg);border:2px solid var(--warn);border-radius:12px;margin:8px 0}
+li.hit b,li.hit small{display:block;color:var(--warn);font-size:16px;font-weight:700}
+.state{text-align:center;padding:40px 20px;font-size:19px}
+.state div{font-size:48px}
+.skeleton{height:28px;margin:18px 0;border-radius:8px;background:var(--line);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.skeleton{animation:none}}
+.notice{background:var(--mint);border-left:6px solid var(--main);font-size:18px}
+.wrap{width:100%;max-width:1440px}
+main{grid-template-columns:minmax(0,1fr);padding:clamp(10px,2vw,24px);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+main>*,.meals{min-width:0}
+header{padding-top:max(16px,env(safe-area-inset-top))}
+h1{font-size:clamp(24px,3vw,32px)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button[aria-pressed=true]{background:var(--main);color:#fff}
+#meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start}
+.meal,.state{margin:0}
+select,textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
+input,select,textarea{max-width:100%}
+.card label{display:block}
+#checks input{flex-shrink:0}
+#checks label{white-space:nowrap}
+[hidden]{display:none!important}
+@media (max-width:480px){.card{padding:14px;margin-bottom:10px}main{gap:10px}li{font-size:18px}#checks{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}#checks input{flex-shrink:0}}
+@media (min-width:768px){main{grid-template-columns:minmax(260px,320px) minmax(0,1fr);align-items:start}.tabs,.notice{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span aria-hidden="true">🍱</span><div>
+  <div>부일전자디자인고등학교</div><h1>오늘의 급식</h1><p>오늘 우리 학교의 식단을 확인해 보세요.</p>
+</div></div></header>
+<main class="wrap">
+  <nav class="tabs" aria-label="급식표 종류">
+    <button type="button" id="tabNeis" aria-pressed="true">나이스 급식표</button>
+    <button type="button" id="tabMine" aria-pressed="false">직접 입력</button>
+  </nav>
+  <div>
+    <section class="card">
+      <h2><label for="date">급식 날짜 선택</label><span class="badge" id="isToday">오늘</span></h2>
+      <div class="row"><input type="date" id="date"><button type="button" id="today">오늘</button></div>
+    </section>
+    <section class="card">
+      <h2>나의 알레르기 설정 <span class="badge" id="count"></span></h2>
+      <p>해당하는 알레르기 항목을 선택하면 급식 메뉴에서 자동으로 표시됩니다.</p>
+      <details id="box"><summary>항목 선택 펼치기 / 접기</summary><div id="checks"></div></details>
+    </section>
+    <section class="card" id="manual" hidden>
+      <h2>식단 직접 입력</h2>
+      <p>위에서 고른 날짜에 저장돼요. 이 기기에서만 보여요.</p>
+      <label>식사<select id="kind"><option>조식</option><option selected>중식</option><option>석식</option></select></label>
+      <label>메뉴 (한 줄에 하나)<textarea id="menu" rows="6" placeholder="된장국(5.6)&#10;배추김치(9)"></textarea></label>
+      <button type="button" id="save">저장</button>
+      <p>괄호 안 알레르기 번호를 빼면 경고가 나오지 않아요.</p>
+      <label>엑셀로 한 번에 올리기<input type="file" id="file" accept=".xlsx,.xls"></label>
+      <p id="saved"></p>
+      <button type="button" id="clear">직접 입력한 식단 모두 지우기</button>
+    </section>
+  </div>
+  <div class="meals">
+    <p id="msg" role="status"></p>
+    <div id="meals" aria-live="polite"></div>
+  </div>
+  <p class="card notice">ℹ️ 알레르기 표시가 없다고 안전하다는 뜻은 아니에요. 알레르기가 있다면 학교의 공식 급식 안내를 꼭 확인하세요.</p>
+</main>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+const KEY = "";
+const SCHOOL = "부일전자디자인고등학교";
+const NAMES = ["난류","우유","메밀","땅콩","대두","밀","고등어","게","새우","돼지고기","복숭아","토마토","아황산류","호두","닭고기","쇠고기","오징어","조개류","잣"];
+const $ = id => document.getElementById(id);
+let tab = "neis";
+let state = "loading", errorText = "";
+let school, rows = [], mine = [], latest = 0;
+let uploaded = {};
+try { uploaded = JSON.parse(localStorage.getItem("meals")) || {}; } catch(e) {}
+try { mine = JSON.parse(localStorage.getItem("allergy")) || []; } catch(e) {}
+
+function el(tag, text){
+  const e = document.createElement(tag);
+  if(text) e.textContent = text;
+  return e;
+}
+function count(){ $("count").textContent = mine.length + "개 선택"; }
+count();
+$("box").open = !mine.length && innerWidth >= 768;
+NAMES.forEach((name, i) => {
+  const label = el("label"), box = el("input");
+  box.type = "checkbox";
+  box.checked = mine.includes(i + 1);
+  box.onchange = () => {
+    mine = box.checked ? [...mine, i + 1] : mine.filter(n => n !== i + 1);
+    try { localStorage.setItem("allergy", JSON.stringify(mine)); } catch(e) {}
+    count();
+    render();
+  };
+  label.append(box, " " + name);
+  $("checks").append(label);
+});
+
+async function neis(service, params){
+  const query = new URLSearchParams({...(KEY && {KEY}), Type:"json", pIndex:1, pSize:100, ...params});
+  const res = await fetch("https://open.neis.go.kr/hub/" + service + "?" + query);
+  const data = await res.json();
+  if(data[service]) return data[service][1].row;
+  if(data.RESULT && data.RESULT.CODE === "INFO-200") return [];
+  throw new Error(data.RESULT ? data.RESULT.MESSAGE : "응답을 읽지 못했어요.");
+}
+
+async function load(){
+  const id = ++latest;
+  rows = [];
+  state = "loading";
+  $("msg").textContent = "";
+  $("isToday").hidden = $("date").value !== todayValue();
+  render();
+  if(tab === "mine"){
+    rows = [].concat(uploaded[$("date").value] || []);
+    state = rows.length ? "" : "empty";
+    render();
+    return;
+  }
+  try{
+    if(!school){
+      const found = await neis("schoolInfo", {SCHUL_NM: SCHOOL});
+      school = found.find(s => s.SCHUL_NM === SCHOOL);
+      if(!school) throw new Error("학교를 찾지 못했어요.");
+    }
+    const result = await neis("mealServiceDietInfo", {
+      ATPT_OFCDC_SC_CODE: school.ATPT_OFCDC_SC_CODE,
+      SD_SCHUL_CODE: school.SD_SCHUL_CODE,
+      MLSV_YMD: $("date").value.replaceAll("-", "")
+    });
+    if(id !== latest) return;
+    rows = result;
+    state = rows.length ? "" : "empty";
+    render();
+  }catch(e){
+    if(id !== latest) return;
+    state = "error";
+    errorText = e.message;
+    render();
+  }
+}
+
+function message(icon, text){
+  const card = el("section"), mark = el("div", icon);
+  card.className = "card state";
+  mark.setAttribute("aria-hidden", "true");
+  card.append(mark, el("p", text));
+  return card;
+}
+function render(){
+  if(state === "loading"){
+    const card = message("", "급식 정보를 불러오는 중이에요.");
+    for(let i = 0; i < 5; i++){ const bar = el("div"); bar.className = "skeleton"; card.append(bar); }
+    $("meals").replaceChildren(card);
+    return;
+  }
+  if(state === "empty") return $("meals").replaceChildren(message("🍽️", "해당 날짜에는 등록된 급식이 없어요."));
+  if(state === "error"){
+    const card = message("📡", "급식 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요."), retry = el("button", "다시 시도");
+    retry.onclick = load;
+    card.append(el("small", "오류 내용: " + errorText), el("br"), retry);
+    return $("meals").replaceChildren(card);
+  }
+  $("meals").replaceChildren(...rows.map(meal => {
+    const section = el("section"), list = el("ul");
+    section.className = "card meal";
+    meal.DDISH_NM.split(/<br\s*\/?>/i).forEach(line => {
+      const nums = [...new Set([...line.matchAll(/\(([\d.\s]+)\)/g)].flatMap(m => m[1].split(".").map(Number)).filter(n => NAMES[n - 1]))];
+      const dish = line.replace(/\(\s*\d[\d.\s]*\)/g, "").trim();
+      const hits = nums.filter(n => mine.includes(n));
+      const li = el("li");
+      if(hits.length) li.append(el("b", "⚠️ 알레르기 주의: " + hits.map(n => NAMES[n - 1]).join(", ")));
+      li.append(dish);
+      li.append(el("small", nums.length ? nums.map(n => NAMES[n - 1]).join(", ") : "알레르기 표시 없음"));
+      if(hits.length) li.className = "hit";
+      list.append(li);
+    });
+    const title = el("h2", meal.MMEAL_SC_NM);
+    if(meal.CAL_INFO){ const kcal = el("span", meal.CAL_INFO); kcal.className = "badge"; title.append(kcal); }
+    section.append(title, list);
+    return section;
+  }));
+}
+
+// 날짜 칸("12월 1일") 아래의 같은 열을 영양정보 줄 전까지 읽는다
+function parseSheet(grid){
+  const year = (JSON.stringify(grid).match(/(20\d\d)년/) || [])[1] || $("date").value.slice(0, 4);
+  const isDate = v => String(v ?? "").trim().match(/^(\d{1,2})월\s*(\d{1,2})일/);
+  const days = {};
+  grid.forEach((row, r) => row.forEach((cell, c) => {
+    const d = isDate(cell);
+    if(!d) return;
+    const dishes = [];
+    let kcal = "";
+    for(let i = r + 1; i < grid.length; i++){
+      const text = String(grid[i][c] ?? "").trim();
+      if(isDate(text)) break;
+      if(/^[\d.]+\s*\/\s*[\d.]+/.test(text)){ kcal = parseFloat(text) + " Kcal"; break; }
+      if(text) dishes.push(...text.split(/\r?\n/));
+    }
+    if(dishes.length) days[year + "-" + d[1].padStart(2, "0") + "-" + d[2].padStart(2, "0")] =
+      {MMEAL_SC_NM: "중식", CAL_INFO: kcal, DDISH_NM: dishes.join("<br/>")};
+  }));
+  return days;
+}
+function showSaved(){
+  const keys = Object.keys(uploaded).sort();
+  $("saved").textContent = keys.length ? "저장된 식단: " + keys[0] + " ~ " + keys[keys.length - 1] + " (" + keys.length + "일)" : "저장된 식단이 없어요.";
+}
+$("file").onchange = async ev => {
+  const file = ev.target.files[0];
+  if(!file) return;
+  try{
+    const book = XLSX.read(await file.arrayBuffer());
+    const found = {};
+    book.SheetNames.forEach(n => Object.assign(found, parseSheet(XLSX.utils.sheet_to_json(book.Sheets[n], {header:1, raw:false}))));
+    const count = Object.keys(found).length;
+    if(!count) throw new Error("날짜 칸을 찾지 못했어요.");
+    Object.assign(uploaded, found);
+    let kept = true;
+    try { localStorage.setItem("meals", JSON.stringify(uploaded)); } catch(e) { kept = false; }
+    showSaved();
+    await load();
+    $("msg").textContent = count + "일치를 읽었어요." + (kept ? "" : " 저장은 못 해서 창을 닫으면 사라져요.");
+  }catch(e){
+    $("msg").textContent = "파일을 읽지 못했어요: " + e.message;
+  }
+  ev.target.value = "";
+};
+$("clear").onclick = () => {
+  uploaded = {};
+  try { localStorage.removeItem("meals"); } catch(e) {}
+  showSaved();
+  load();
+};
+showSaved();
+function setTab(name){
+  tab = name;
+  $("manual").hidden = name !== "mine";
+  $("tabNeis").setAttribute("aria-pressed", name === "neis");
+  $("tabMine").setAttribute("aria-pressed", name === "mine");
+  load();
+}
+$("tabNeis").onclick = () => setTab("neis");
+$("tabMine").onclick = () => setTab("mine");
+$("save").onclick = () => {
+  const date = $("date").value, kind = $("kind").value;
+  const lines = $("menu").value.split("\n").map(t => t.trim()).filter(Boolean);
+  if(!date || !lines.length){ $("msg").textContent = "날짜와 메뉴를 입력해 주세요."; return; }
+  const others = [].concat(uploaded[date] || []).filter(m => m.MMEAL_SC_NM !== kind);
+  const order = ["조식","중식","석식"];
+  uploaded[date] = [...others, {MMEAL_SC_NM: kind, CAL_INFO: "", DDISH_NM: lines.join("<br/>")}]
+    .sort((a, b) => order.indexOf(a.MMEAL_SC_NM) - order.indexOf(b.MMEAL_SC_NM));
+  let kept = true;
+  try { localStorage.setItem("meals", JSON.stringify(uploaded)); } catch(e) { kept = false; }
+  showSaved();
+  load();
+  $("msg").textContent = kept ? "저장했어요." : "저장하지 못했어요. 창을 닫으면 사라져요.";
+};
+
+function todayValue(){
+  const now = new Date();
+  return new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+$("date").value = todayValue();
+$("today").onclick = () => { $("date").value = todayValue(); load(); };
+$("date").onchange = load;
+load();
+</script>
+</body>
+</html>
